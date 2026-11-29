@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/model.yml'
+      - 'index.html'
 permissions:
   contents: read
   pages: write
