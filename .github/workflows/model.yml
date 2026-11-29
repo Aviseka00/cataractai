@@ -5,10 +5,14 @@ on:
     paths:
       - '.github/workflows/model.yml'
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 jobs:
   convert:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,10 +38,11 @@ jobs:
           s=onnxruntime.InferenceSession('models/cataract.onnx',providers=['CPUExecutionProvider'])
           with torch.no_grad(): expected=m(x).numpy()
           np.testing.assert_allclose(s.run(None,{'image':x.numpy()})[0],expected,rtol=1e-3,atol=1e-4)
-          from onnxruntime.quantization import quantize_dynamic, QuantType
-          quantize_dynamic('models/cataract.onnx','models/cataract-int8.onnx',weight_type=QuantType.QUInt8,op_types_to_quantize=['MatMul','Gemm'])
           PY
-      - uses: actions/upload-artifact@v4
+      - run: mkdir -p site && cp index.html site/ && cp -r models site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          name: cataract-model
-          path: models/
+          path: site
+      - uses: actions/deploy-pages@v4
+
