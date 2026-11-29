@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install huggingface_hub onnx onnxruntime
+      - run: pip install huggingface_hub onnx onnxruntime einops
       - run: |
           python - <<'PY'
           from huggingface_hub import snapshot_download
